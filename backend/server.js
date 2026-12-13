@@ -17,7 +17,7 @@ app.use((req, res, next) => {
 
     next();
 });
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 // Resolve project directory
 const __filename = fileURLToPath(import.meta.url);

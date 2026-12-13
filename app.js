@@ -1,5 +1,5 @@
 
-const API_URL = "http://localhost:3000";
+const API_URL = "https://pro-clubs-dashboard.onrender.com";
 const DEFAULT_CLUB = "LowerTableMenFC";
 
 // Search button
