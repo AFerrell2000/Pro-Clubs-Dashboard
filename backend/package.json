@@ -1,0 +1,14 @@
+{
+  "name": "pro-clubs-project",
+  "version": "1.0.0",
+  "description": "EA FC Pro Clubs Statistics",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "proclubs-sdk": "^0.3.6"
+  }
+}

@@ -1,0 +1,313 @@
+
+/* =========================================
+   PRO CLUBS ANALYTICS
+   Red & Black Football Dashboard
+========================================= */
+
+:root {
+    --background: #080e18;
+    --surface: #111c2b;
+    --surface-light: #17263a;
+    --border: #3b2630;
+    --red: #ef4444;
+    --red-dark: #7f1d1d;
+    --text: #ffffff;
+    --muted: #9aa8b9;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+/* TOP HEADER */
+
+.topbar {
+    background: #0d111b;
+    border-bottom: 1px solid var(--border);
+    padding: 23px 6%;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+}
+
+.brand h1 {
+    font-size: 25px;
+    letter-spacing: 2px;
+    font-weight: 900;
+}
+
+.brand h1 span {
+    color: var(--red);
+}
+
+.brand p {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    margin-top: 7px;
+}
+
+/* MAIN DASHBOARD */
+
+.dashboard {
+    width: 90%;
+    max-width: 1400px;
+    margin: 40px auto;
+}
+
+/* CLUB SEARCH */
+
+.club-search {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+}
+
+.club-search h2 {
+    font-size: 29px;
+    margin-bottom: 8px;
+}
+
+.club-search p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.search-box {
+    display: flex;
+    gap: 10px;
+}
+
+.search-box input {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 14px 16px;
+    color: white;
+    width: 260px;
+    outline: none;
+    transition: 0.2s;
+}
+
+.search-box input:focus {
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px rgba(239,68,68,0.12);
+}
+
+.search-box button {
+    background: var(--red);
+    color: white;
+    border: none;
+    padding: 14px 22px;
+    border-radius: 9px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.search-box button:hover {
+    background: #dc2626;
+    transform: translateY(-2px);
+}
+
+/* CLUB HEADER */
+
+.club-header {
+    background:
+        radial-gradient(circle at 90% 20%, rgba(239,68,68,0.15), transparent 35%),
+        linear-gradient(120deg, #241923, #171c2a);
+    border: 1px solid #57303a;
+    border-radius: 16px;
+    padding: 35px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 40px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+}
+
+.eyebrow {
+    color: var(--red);
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.club-header h2 {
+    font-size: 34px;
+    font-weight: 900;
+    margin-bottom: 9px;
+}
+
+.club-header p:last-child {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.club-status {
+    color: var(--red);
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: rgba(239,68,68,0.09);
+    border: 1px solid rgba(239,68,68,0.3);
+    padding: 11px 15px;
+    border-radius: 30px;
+}
+
+.status-dot {
+    height: 8px;
+    width: 8px;
+    background: var(--red);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--red);
+}
+
+/* SECTION HEADINGS */
+
+.section-heading {
+    margin-bottom: 22px;
+}
+
+.section-heading h2 {
+    font-size: 23px;
+    margin-bottom: 7px;
+}
+
+.section-heading p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* STATISTIC CARDS */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.stat-card {
+    background: linear-gradient(145deg, #142136, #101b2b);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 27px;
+    min-height: 125px;
+    transition: 0.25s;
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--red);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+.stat-card p {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    margin-bottom: 17px;
+}
+
+.stat-card h3 {
+    font-size: 36px;
+    font-weight: 900;
+}
+
+.stat-card.highlight {
+    background: linear-gradient(135deg, #481b25, #241923);
+    border-color: #a83242;
+}
+
+.stat-card.highlight h3 {
+    color: var(--red);
+}
+
+/* STATUS MESSAGE */
+
+.dashboard-message {
+    margin-top: 27px;
+    padding: 18px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* FOOTER */
+
+footer {
+    border-top: 1px solid var(--border);
+    padding: 27px;
+    text-align: center;
+    color: #718096;
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-top: 65px;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 768px) {
+    .dashboard {
+        width: 92%;
+        margin-top: 25px;
+    }
+
+    .club-search {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .search-box {
+        flex-direction: column;
+    }
+
+    .search-box input {
+        width: 100%;
+    }
+
+    .club-header {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 25px;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 450px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .club-header h2 {
+        font-size: 25px;
+    }
+
+    .stat-card {
+        padding: 23px;
+    }
+}

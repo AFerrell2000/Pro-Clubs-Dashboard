@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro Clubs Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="brand">
+            <h1>PRO CLUBS <span>ANALYTICS</span></h1>
+            <p>EA FC CLUB PERFORMANCE CENTER</p>
+        </div>
+    </header>
+
+    <main class="dashboard">
+
+        <section class="club-search">
+            <div>
+                <h2>Club Dashboard</h2>
+                <p>Search for an EA FC Pro Clubs team.</p>
+            </div>
+
+            <div class="search-box">
+                <input
+                    type="text"
+                    id="clubName"
+                    placeholder="Enter club name"
+                    value="LowerTableMenFC"
+                >
+                <button id="searchButton">SEARCH CLUB</button>
+            </div>
+        </section>
+
+        <section class="club-header">
+            <div>
+                <p class="eyebrow">CURRENT CLUB</p>
+                <h2 id="clubTitle">Select a Club</h2>
+                <p id="clubPlatform">Platform: --</p>
+            </div>
+            <div class="club-status">
+                <span class="status-dot"></span>
+                API CONNECTED
+            </div>
+        </section>
+
+        <section class="section-heading">
+            <div>
+                <h2>Club Overview</h2>
+                <p>Overall club performance and statistics</p>
+            </div>
+        </section>
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <p>WINS</p>
+                <h3 id="wins">--</h3>
+            </div>
+
+            <div class="stat-card">
+                <p>LOSSES</p>
+                <h3 id="losses">--</h3>
+            </div>
+
+            <div class="stat-card">
+                <p>DRAWS</p>
+                <h3 id="draws">--</h3>
+            </div>
+
+            <div class="stat-card">
+                <p>GAMES PLAYED</p>
+                <h3 id="gamesPlayed">--</h3>
+            </div>
+
+            <div class="stat-card">
+                <p>GOALS SCORED</p>
+                <h3 id="goals">--</h3>
+            </div>
+
+            <div class="stat-card highlight">
+                <p>WIN PERCENTAGE</p>
+                <h3 id="winPercentage">--%</h3>
+            </div>
+
+        </section>
+
+        <section class="dashboard-message" id="message">
+            Search for a club to load its statistics.
+        </section>
+
+    </main>
+
+    <footer>
+        <p>PRO CLUBS ANALYTICS | EA FC</p>
+    </footer>
+
+    <script src="app.js"></script>
+
+</body>
+</html>
