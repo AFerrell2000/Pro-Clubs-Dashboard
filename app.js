@@ -12,6 +12,27 @@ document.getElementById("clubName").addEventListener("keydown", (event) => {
     }
 });
 
+// Read a statistic safely from the API
+function readStat(data, ...keys) {
+    for (const key of keys) {
+        if (data[key] !== undefined && data[key] !== null && data[key] !== "") {
+            const value = Number(data[key]);
+
+            if (Number.isFinite(value)) {
+                return value;
+            }
+        }
+    }
+
+    return null;
+}
+
+// Display a statistic on the dashboard
+function displayStat(elementId, value, suffix = "") {
+    document.getElementById(elementId).textContent =
+        value === null ? "--" : `${value}${suffix}`;
+}
+
 // Load official club statistics
 async function loadClub() {
     const clubName = document.getElementById("clubName").value.trim();
@@ -28,7 +49,7 @@ async function loadClub() {
         return;
     }
 
-    message.textContent = "Loading club statistics...";
+    message.textContent = "Loading official club statistics...";
 
     try {
         // Get official club statistics
@@ -52,33 +73,58 @@ async function loadClub() {
         document.getElementById("clubPlatform").textContent =
             "Platform: Common Gen 5";
 
-        // Convert statistics into numbers
-        const wins = Number(club.wins) || 0;
-        const losses = Number(club.losses) || 0;
-        const draws = Number(club.ties) || 0;
-        const games = Number(club.gamesPlayed) || 0;
-        const goals = Number(club.goals) || 0;
+        // Official club statistics
+        const wins = readStat(club, "wins");
+        const losses = readStat(club, "losses");
+        const draws = readStat(club, "ties", "draws");
+        const games = readStat(club, "gamesPlayed");
+        const goals = readStat(club, "goals");
+        const goalsAgainst = readStat(club, "goalsAgainst", "goalsConceded");
+        const cleanSheets = readStat(club, "cleanSheets");
+        const promotions = readStat(club, "promotions");
+        const relegations = readStat(club, "relegations");
 
-        // Calculate win percentage
-        const winPercentage = games > 0
-            ? ((wins / games) * 100).toFixed(1)
-            : "0.0";
+        // Calculated statistics
+        const winPercentage =
+            games !== null && games > 0 && wins !== null
+                ? Number(((wins / games) * 100).toFixed(1))
+                : null;
 
-        // Update dashboard
-        document.getElementById("wins").textContent = wins;
-        document.getElementById("losses").textContent = losses;
-        document.getElementById("draws").textContent = draws;
-        document.getElementById("gamesPlayed").textContent = games;
-        document.getElementById("goals").textContent = goals;
+        const goalDifference =
+            goals !== null && goalsAgainst !== null
+                ? goals - goalsAgainst
+                : null;
 
-        document.getElementById("winPercentage").textContent =
-            `${winPercentage}%`;
+        const goalsPerGame =
+            games !== null && games > 0 && goals !== null
+                ? Number((goals / games).toFixed(2))
+                : null;
 
+        // Update dashboard cards
+        displayStat("gamesPlayed", games);
+        displayStat("winPercentage", winPercentage, "%");
+
+        displayStat("wins", wins);
+        displayStat("losses", losses);
+        displayStat("draws", draws);
+
+        displayStat("goals", goals);
+        displayStat("goalsAgainst", goalsAgainst);
+        displayStat("goalDifference", goalDifference);
+
+        displayStat("goalsPerGame", goalsPerGame);
+        displayStat("cleanSheets", cleanSheets);
+
+        displayStat("promotions", promotions);
+        displayStat("relegations", relegations);
+
+        // Success message
         message.textContent =
             `Successfully loaded official statistics for ${DEFAULT_CLUB}.`;
 
     } catch (error) {
         console.error("Club loading error:", error);
+
         message.textContent = `Error: ${error.message}`;
     }
 }

@@ -127,14 +127,18 @@ body {
     background:
         radial-gradient(circle at 90% 20%, rgba(239,68,68,0.15), transparent 35%),
         linear-gradient(120deg, #241923, #171c2a);
+
     border: 1px solid #57303a;
     border-radius: 16px;
     padding: 35px;
+
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 20px;
+
     margin-bottom: 40px;
+
     box-shadow: 0 12px 30px rgba(0,0,0,0.15);
 }
 
@@ -157,16 +161,21 @@ body {
     font-size: 13px;
 }
 
+/* API STATUS */
+
 .club-status {
     color: var(--red);
     font-size: 11px;
     font-weight: bold;
     letter-spacing: 1px;
+
     display: flex;
     align-items: center;
     gap: 9px;
+
     background: rgba(239,68,68,0.09);
     border: 1px solid rgba(239,68,68,0.3);
+
     padding: 11px 15px;
     border-radius: 30px;
 }
@@ -199,7 +208,7 @@ body {
 
 .stats-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 18px;
 }
 
@@ -207,8 +216,10 @@ body {
     background: linear-gradient(145deg, #142136, #101b2b);
     border: 1px solid var(--border);
     border-radius: 14px;
-    padding: 27px;
+
+    padding: 25px;
     min-height: 125px;
+
     transition: 0.25s;
     position: relative;
     overflow: hidden;
@@ -229,9 +240,12 @@ body {
 }
 
 .stat-card h3 {
-    font-size: 36px;
+    font-size: 34px;
     font-weight: 900;
+    overflow-wrap: anywhere;
 }
+
+/* HIGHLIGHT CARDS */
 
 .stat-card.highlight {
     background: linear-gradient(135deg, #481b25, #241923);
@@ -247,9 +261,11 @@ body {
 .dashboard-message {
     margin-top: 27px;
     padding: 18px 20px;
+
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 10px;
+
     color: var(--muted);
     font-size: 13px;
 }
@@ -260,10 +276,20 @@ footer {
     border-top: 1px solid var(--border);
     padding: 27px;
     text-align: center;
+
     color: #718096;
     font-size: 10px;
     letter-spacing: 2px;
+
     margin-top: 65px;
+}
+
+/* TABLET RESPONSIVENESS */
+
+@media (max-width: 1000px) {
+    .stats-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 }
 
 /* MOBILE RESPONSIVENESS */
@@ -294,9 +320,11 @@ footer {
     }
 
     .stats-grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
+
+/* SMALL MOBILE */
 
 @media (max-width: 450px) {
     .stats-grid {
