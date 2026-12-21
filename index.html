@@ -5,7 +5,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LowerTable Men FC</title>
-
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
@@ -17,31 +16,42 @@
             <h1>LowerTable Men FC</h1>
         </header>
 
-        <nav class="dashboard-nav">
-            <button class="nav-button" id="dateFilterButton">
-                Weekly Date Filter
-            </button>
+        <!-- DATE FILTER AND NAVIGATION -->
+        <div class="top-controls">
 
-            <button class="nav-button active">Club Overview</button>
-            <button class="nav-button">Player Stats</button>
-            <button class="nav-button">Match History</button>
-        </nav>
+            <section class="date-filter">
+                <h2>Weekly Date Filter</h2>
 
-        <!-- Weekly Date Filter -->
-        <section class="date-filter-panel" id="dateFilterPanel" hidden>
-            <div class="date-filter-content">
-                <label for="weekSelector">Select Week:</label>
+                <div class="date-filter-fields">
+                    <label for="startWeek">Start Week</label>
+                    <select id="startWeek">
+                        <option value="all">All Weeks</option>
+                    </select>
 
-                <select id="weekSelector">
-                    <option value="all">All Weeks</option>
-                </select>
+                    <label for="endWeek">End Week</label>
+                    <select id="endWeek">
+                        <option value="all">All Weeks</option>
+                    </select>
 
-                <button id="resetWeekFilter" class="filter-reset-button">
-                    Reset Filter
-                </button>
-            </div>
-        </section>
+                    <button id="resetDateFilter" class="filter-reset-button">
+                        Reset
+                    </button>
+                </div>
 
+                <p id="filterStatus" class="filter-status">
+                    Showing all available weeks
+                </p>
+            </section>
+
+            <nav class="dashboard-nav">
+                <button class="nav-button active">Club Overview</button>
+                <button class="nav-button">Player Stats</button>
+                <button class="nav-button">Match History</button>
+            </nav>
+
+        </div>
+
+        <!-- OVERVIEW -->
         <main class="overview-layout">
 
             <section class="side-stats">
@@ -57,7 +67,7 @@
                 </div>
 
                 <div class="stat-card">
-                    <h3>Goal Rate Per Game</h3>
+                    <h3>Goals Per Game</h3>
                     <p id="goalsPerGame">--</p>
                 </div>
 
@@ -67,7 +77,7 @@
 
                 <div class="chart-header">
                     <h2>Weekly Club Performance</h2>
-                    <p>Goals Scored, Goals Conceded & Wins</p>
+                    <p>Goals Scored, Goals Conceded &amp; Wins</p>
                 </div>
 
                 <div class="chart-container">
@@ -78,6 +88,7 @@
 
         </main>
 
+        <!-- BOTTOM STATISTICS -->
         <section class="bottom-stats">
 
             <div class="stat-card">
@@ -93,6 +104,7 @@
             <div class="stat-card">
                 <h3>Promotions / Relegations</h3>
                 <p id="promotionRelegation">-- / --</p>
+                <small>All-time club totals</small>
             </div>
 
         </section>

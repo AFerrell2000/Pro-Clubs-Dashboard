@@ -1,8 +1,5 @@
 
-/* =========================================
-   LOWER TABLE MEN FC - DASHBOARD THEME
-   Red & Black
-========================================= */
+/* LOWER TABLE MEN FC - RED & BLACK DASHBOARD */
 
 :root {
     --background: #080808;
@@ -53,13 +50,76 @@ body {
     color: var(--white);
 }
 
-/* NAVIGATION */
+/* DATE FILTER AND NAVIGATION */
+
+.top-controls {
+    display: grid;
+    grid-template-columns: minmax(300px, 1fr) auto;
+    align-items: start;
+    gap: 28px;
+    padding: 25px 0 35px;
+}
+
+.date-filter {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--red);
+    border-radius: 8px;
+    padding: 18px 20px;
+    min-width: 0;
+}
+
+.date-filter h2 {
+    font-size: 17px;
+    margin-bottom: 14px;
+}
+
+.date-filter-fields {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.date-filter-fields label {
+    color: var(--gray);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.date-filter-fields select {
+    background: #0b1220;
+    color: white;
+    border: 1px solid #444;
+    border-radius: 7px;
+    padding: 10px 12px;
+    min-width: 145px;
+}
+
+.filter-reset-button {
+    background: var(--red-bright);
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 10px 16px;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.filter-reset-button:hover {
+    background: #cc2028;
+}
+
+.filter-status {
+    color: var(--gray);
+    font-size: 12px;
+    margin-top: 12px;
+}
 
 .dashboard-nav {
     display: flex;
-    justify-content: center;
-    gap: 15px;
-    padding: 25px 0 35px;
+    justify-content: flex-end;
+    gap: 12px;
     flex-wrap: wrap;
 }
 
@@ -68,26 +128,21 @@ body {
     color: var(--gray);
     border: 1px solid var(--border);
     border-radius: 6px;
-    padding: 14px 28px;
+    padding: 14px 24px;
     font-size: 15px;
     font-weight: bold;
     cursor: pointer;
     transition: 0.2s ease;
 }
 
-.nav-button:hover {
-    background: var(--red);
-    color: white;
-    border-color: var(--red);
-}
-
+.nav-button:hover,
 .nav-button.active {
     background: var(--red);
     color: white;
     border-color: var(--red);
 }
 
-/* MAIN OVERVIEW LAYOUT */
+/* MAIN OVERVIEW */
 
 .overview-layout {
     display: grid;
@@ -135,7 +190,13 @@ body {
     font-weight: 800;
 }
 
-/* WEEKLY PERFORMANCE CHART */
+.stat-card small {
+    color: var(--gray);
+    margin-top: 8px;
+    font-size: 11px;
+}
+
+/* WEEKLY CHART */
 
 .chart-section {
     background: var(--panel);
@@ -167,7 +228,7 @@ body {
     height: 350px;
 }
 
-/* BOTTOM STAT CARDS */
+/* BOTTOM CARDS */
 
 .bottom-stats {
     display: grid;
@@ -204,7 +265,15 @@ body {
 
 /* TABLET */
 
-@media (max-width: 1000px) {
+@media (max-width: 1100px) {
+    .top-controls {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-nav {
+        justify-content: flex-start;
+    }
+
     .overview-layout {
         grid-template-columns: 1fr;
     }
@@ -228,6 +297,24 @@ body {
 
     .dashboard-header h1 {
         font-size: 28px;
+    }
+
+    .top-controls {
+        gap: 15px;
+        padding: 18px 0 25px;
+    }
+
+    .date-filter-fields {
+        align-items: stretch;
+    }
+
+    .date-filter-fields label {
+        width: 100%;
+        margin-top: 5px;
+    }
+
+    .date-filter-fields select {
+        width: 100%;
     }
 
     .dashboard-nav {
@@ -268,55 +355,4 @@ body {
     .bottom-stats .stat-card {
         min-height: 120px;
     }
-}
-
-/* =========================================
-   WEEKLY DATE FILTER
-========================================= */
-
-.date-filter-panel {
-    background: #141414;
-    border: 1px solid #303030;
-    border-radius: 12px;
-    padding: 20px;
-    margin: 20px 0;
-}
-
-.date-filter-panel[hidden] {
-    display: none !important;
-}
-
-.date-filter-content {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    flex-wrap: wrap;
-}
-
-.date-filter-content label {
-    color: #ffffff;
-    font-weight: 600;
-}
-
-#weekSelector {
-    background: #0b1220;
-    color: #ffffff;
-    border: 1px solid #444444;
-    border-radius: 8px;
-    padding: 10px 15px;
-    min-width: 200px;
-}
-
-.filter-reset-button {
-    background: #ff3038;
-    color: #ffffff;
-    border: none;
-    border-radius: 8px;
-    padding: 10px 18px;
-    cursor: pointer;
-    font-weight: 600;
-}
-
-.filter-reset-button:hover {
-    background: #cc2028;
 }

@@ -1,181 +1,221 @@
 
 const API_URL = "https://pro-clubs-dashboard.onrender.com";
 
-// =========================================
-// LOAD CLUB OVERVIEW
-// =========================================
-
-async function loadClub() {
-    try {
-        const response = await fetch(`${API_URL}/api/club/stats`);
-
-        if (!response.ok) {
-            throw new Error("Could not load club statistics.");
-        }
-
-        const result = await response.json();
-
-        if (!result.success || !result.data) {
-            throw new Error("Invalid club statistics response.");
-        }
-
-        const club = result.data;
-
-        const games = Number(club.gamesPlayed) || 0;
-        const wins = Number(club.wins) || 0;
-        const goals = Number(club.goals) || 0;
-        const goalsAgainst = Number(club.goalsAgainst ?? club.goalsConceded) || 0;
-        const promotions = Number(club.promotions) || 0;
-        const relegations = Number(club.relegations) || 0;
-
-        const winRate = games > 0
-            ? ((wins / games) * 100).toFixed(1)
-            : "0.0";
-
-        const goalsPerGame = games > 0
-            ? (goals / games).toFixed(2)
-            : "0.00";
-
-        const goalDifference = goals - goalsAgainst;
-
-        document.getElementById("gamesPlayed").textContent = games;
-        document.getElementById("winPercentage").textContent = `${winRate}%`;
-        document.getElementById("goalsPerGame").textContent = goalsPerGame;
-
-        document.getElementById("bottomGamesPlayed").textContent = games;
-
-        document.getElementById("goalDifference").textContent =
-            goalDifference > 0 ? `+${goalDifference}` : goalDifference;
-
-        document.getElementById("promotionRelegation").textContent =
-            `${promotions} / ${relegations}`;
-
-        await loadWeeklyChart();
-
-    } catch (error) {
-        console.error("Dashboard error:", error);
-    }
-}
-
-// =========================================
-// WEEKLY PERFORMANCE CHART
-// =========================================
-
 let weeklyChart = null;
-
-let weeklyData = {
-    labels: [],
-    goalsScored: [],
-    goalsConceded: [],
-    wins: []
+let weeklyData = [];
+let officialClubStats = {
+    promotions: 0,
+    relegations: 0
 };
 
-let selectedWeek = "all";
+// =========================================
+// LOAD OFFICIAL ALL-TIME CLUB TOTALS
+// =========================================
 
-async function loadWeeklyChart() {
-    const chartCanvas = document.getElementById("weeklyPerformanceChart");
+async function loadOfficialClubStats() {
+    const response = await fetch(`${API_URL}/api/club/stats`);
 
-    if (!chartCanvas) {
-        return;
+    if (!response.ok) {
+        throw new Error("Could not load club statistics.");
     }
 
-    try {
-        const response = await fetch(`${API_URL}/api/club/weekly-stats`);
+    const result = await response.json();
 
-        if (!response.ok) {
-            throw new Error("Could not load weekly statistics.");
-        }
-
-        const result = await response.json();
-
-        if (!result.success || !result.data) {
-            throw new Error("Invalid weekly statistics response.");
-        }
-
-        weeklyData.labels = result.data.labels || [];
-        weeklyData.goalsScored = result.data.goalsScored || [];
-        weeklyData.goalsConceded = result.data.goalsConceded || [];
-        weeklyData.wins = result.data.wins || [];
-
-        populateWeekSelector();
-        createWeeklyChart();
-
-    } catch (error) {
-        console.error("Weekly chart error:", error);
+    if (!result.success || !result.data) {
+        throw new Error("Invalid club statistics response.");
     }
+
+    officialClubStats.promotions = Number(result.data.promotions) || 0;
+    officialClubStats.relegations = Number(result.data.relegations) || 0;
+
+    document.getElementById("promotionRelegation").textContent =
+        `${officialClubStats.promotions} / ${officialClubStats.relegations}`;
 }
 
 // =========================================
-// POPULATE WEEK SELECTOR
+// LOAD WEEKLY MATCH DATA
 // =========================================
 
-function populateWeekSelector() {
-    const weekSelector = document.getElementById("weekSelector");
+async function loadWeeklyData() {
+    const response = await fetch(`${API_URL}/api/club/weekly-stats`);
 
-    if (!weekSelector) {
-        return;
+    if (!response.ok) {
+        throw new Error("Could not load weekly statistics.");
     }
 
-    weekSelector.innerHTML = "";
+    const result = await response.json();
 
-    const allWeeksOption = document.createElement("option");
-    allWeeksOption.value = "all";
-    allWeeksOption.textContent = "All Weeks";
+    if (!result.success || !result.data) {
+        throw new Error("Invalid weekly statistics response.");
+    }
 
-    weekSelector.appendChild(allWeeksOption);
+    weeklyData = result.data.weeks || [];
 
-    weeklyData.labels.forEach((label, index) => {
-        const option = document.createElement("option");
+    populateDateSelectors();
+    updateDashboard();
+}
 
-        option.value = index;
-        option.textContent = label;
+// =========================================
+// POPULATE START AND END DROPDOWNS
+// =========================================
 
-        weekSelector.appendChild(option);
+function populateDateSelectors() {
+    const startSelect = document.getElementById("startWeek");
+    const endSelect = document.getElementById("endWeek");
+
+    [startSelect, endSelect].forEach(select => {
+        select.innerHTML = "";
+
+        const allOption = document.createElement("option");
+        allOption.value = "all";
+        allOption.textContent = "All Weeks";
+
+        select.appendChild(allOption);
+
+        weeklyData.forEach((week, index) => {
+            const option = document.createElement("option");
+
+            option.value = String(index);
+            option.textContent = week.label;
+
+            select.appendChild(option);
+        });
     });
 
-    weekSelector.value = selectedWeek;
+    startSelect.value = "all";
+    endSelect.value = "all";
 }
 
 // =========================================
-// CREATE / UPDATE CHART
+// GET WEEKS WITHIN FILTER RANGE
 // =========================================
 
-function createWeeklyChart() {
-    const chartCanvas = document.getElementById("weeklyPerformanceChart");
+function getSelectedWeeks() {
+    const startValue = document.getElementById("startWeek").value;
+    const endValue = document.getElementById("endWeek").value;
 
-    if (!chartCanvas) {
-        return;
+    if (weeklyData.length === 0) {
+        return [];
     }
 
-    let labels = weeklyData.labels;
-    let goalsScored = weeklyData.goalsScored;
-    let goalsConceded = weeklyData.goalsConceded;
-    let wins = weeklyData.wins;
-
-    // Filter chart to selected week
-    if (selectedWeek !== "all") {
-        const index = Number(selectedWeek);
-
-        labels = [weeklyData.labels[index]];
-        goalsScored = [weeklyData.goalsScored[index]];
-        goalsConceded = [weeklyData.goalsConceded[index]];
-        wins = [weeklyData.wins[index]];
+    // No filters: show all weeks
+    if (startValue === "all" && endValue === "all") {
+        return weeklyData.slice();
     }
+
+    // If Start Week is All Weeks, begin with the first week
+    let startIndex = startValue === "all"
+        ? 0
+        : Number(startValue);
+
+    // If End Week is All Weeks, finish with the last week
+    let endIndex = endValue === "all"
+        ? weeklyData.length - 1
+        : Number(endValue);
+
+    // Swap the boundaries if the user selects them backwards
+    if (startIndex > endIndex) {
+        [startIndex, endIndex] = [endIndex, startIndex];
+    }
+
+    return weeklyData.filter((week, index) => {
+        return index >= startIndex && index <= endIndex;
+    });
+}
+
+// =========================================
+// UPDATE ALL DASHBOARD STATS
+// =========================================
+
+function updateDashboard() {
+    const selectedWeeks = getSelectedWeeks();
+
+    const games = selectedWeeks.reduce(
+        (sum, week) => sum + (Number(week.gamesPlayed) || 0),
+        0
+    );
+
+    const wins = selectedWeeks.reduce(
+        (sum, week) => sum + (Number(week.wins) || 0),
+        0
+    );
+
+    const goalsScored = selectedWeeks.reduce(
+        (sum, week) => sum + (Number(week.goalsScored) || 0),
+        0
+    );
+
+    const goalsConceded = selectedWeeks.reduce(
+        (sum, week) => sum + (Number(week.goalsConceded) || 0),
+        0
+    );
+
+    const winRate = games > 0
+        ? ((wins / games) * 100).toFixed(1)
+        : "0.0";
+
+    const goalsPerGame = games > 0
+        ? (goalsScored / games).toFixed(2)
+        : "0.00";
+
+    const goalDifference = goalsScored - goalsConceded;
+
+    // Left-side cards
+    document.getElementById("gamesPlayed").textContent = games;
+    document.getElementById("winPercentage").textContent = `${winRate}%`;
+    document.getElementById("goalsPerGame").textContent = goalsPerGame;
+
+    // Bottom cards
+    document.getElementById("bottomGamesPlayed").textContent = games;
+
+    document.getElementById("goalDifference").textContent =
+        goalDifference > 0
+            ? `+${goalDifference}`
+            : String(goalDifference);
+
+    // Promotions and relegations remain official all-time totals
+    document.getElementById("promotionRelegation").textContent =
+        `${officialClubStats.promotions} / ${officialClubStats.relegations}`;
+
+    // Filter status text
+    const startValue = document.getElementById("startWeek").value;
+    const endValue = document.getElementById("endWeek").value;
+    const status = document.getElementById("filterStatus");
+
+    if (startValue === "all" && endValue === "all") {
+        status.textContent =
+            `Showing all available weeks (${games} matches in loaded match data)`;
+    } else if (selectedWeeks.length > 0) {
+        status.textContent =
+            `Showing ${selectedWeeks[0].label} through ${selectedWeeks[selectedWeeks.length - 1].label} (${games} matches)`;
+    } else {
+        status.textContent = "No weeks selected";
+    }
+
+    createChart(selectedWeeks);
+}
+
+// =========================================
+// CREATE CHART
+// =========================================
+
+function createChart(selectedWeeks) {
+    const canvas = document.getElementById("weeklyPerformanceChart");
 
     if (weeklyChart) {
         weeklyChart.destroy();
     }
 
-    weeklyChart = new Chart(chartCanvas, {
+    weeklyChart = new Chart(canvas, {
         type: "line",
 
         data: {
-            labels: labels,
+            labels: selectedWeeks.map(week => week.label),
 
             datasets: [
                 {
                     label: "Goals Scored",
-                    data: goalsScored,
+                    data: selectedWeeks.map(week => week.goalsScored),
                     borderColor: "#3498ff",
                     backgroundColor: "rgba(52, 152, 255, 0.15)",
                     borderWidth: 3,
@@ -186,7 +226,7 @@ function createWeeklyChart() {
 
                 {
                     label: "Goals Conceded",
-                    data: goalsConceded,
+                    data: selectedWeeks.map(week => week.goalsConceded),
                     borderColor: "#ff3038",
                     backgroundColor: "rgba(255, 48, 56, 0.15)",
                     borderWidth: 3,
@@ -197,7 +237,7 @@ function createWeeklyChart() {
 
                 {
                     label: "Wins",
-                    data: wins,
+                    data: selectedWeeks.map(week => week.wins),
                     borderColor: "#39d98a",
                     backgroundColor: "rgba(57, 217, 138, 0.15)",
                     borderWidth: 3,
@@ -272,33 +312,34 @@ function createWeeklyChart() {
 }
 
 // =========================================
-// DATE FILTER BUTTON
+// FILTER EVENTS
 // =========================================
 
-const dateFilterButton = document.getElementById("dateFilterButton");
-const dateFilterPanel = document.getElementById("dateFilterPanel");
-const weekSelector = document.getElementById("weekSelector");
-const resetWeekFilter = document.getElementById("resetWeekFilter");
+document.getElementById("startWeek").addEventListener("change", updateDashboard);
+document.getElementById("endWeek").addEventListener("change", updateDashboard);
 
-dateFilterButton.addEventListener("click", () => {
-    dateFilterPanel.hidden = !dateFilterPanel.hidden;
+// Reset to all available weeks
+document.getElementById("resetDateFilter").addEventListener("click", () => {
+    document.getElementById("startWeek").value = "all";
+    document.getElementById("endWeek").value = "all";
 
-    dateFilterButton.classList.toggle("active", !dateFilterPanel.hidden);
-});
-
-weekSelector.addEventListener("change", () => {
-    selectedWeek = weekSelector.value;
-    createWeeklyChart();
-});
-
-resetWeekFilter.addEventListener("click", () => {
-    selectedWeek = "all";
-    weekSelector.value = "all";
-    createWeeklyChart();
+    updateDashboard();
 });
 
 // =========================================
 // START DASHBOARD
 // =========================================
 
-loadClub();
+async function startDashboard() {
+    try {
+        await loadOfficialClubStats();
+        await loadWeeklyData();
+    } catch (error) {
+        console.error("Dashboard loading error:", error);
+
+        document.getElementById("filterStatus").textContent =
+            "Could not load dashboard data. Check the backend/API.";
+    }
+}
+
+startDashboard();

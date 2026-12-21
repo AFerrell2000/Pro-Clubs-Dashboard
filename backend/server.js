@@ -7,7 +7,7 @@ import { ProClubsClient } from "proclubs-sdk";
 
 const app = express();
 
-// Allow frontend to communicate with backend
+// CORS
 app.use((req, res, next) => {
     res.header("Access-Control-Allow-Origin", "*");
     res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
@@ -22,7 +22,6 @@ app.use((req, res, next) => {
 
 const PORT = process.env.PORT || 3000;
 
-// Resolve project directory
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const projectRoot = path.resolve(__dirname, "..");
@@ -41,9 +40,10 @@ const proclubs = new ProClubsClient();
 app.use(express.json());
 app.use(express.static(projectRoot));
 
-// -----------------------------------------
+// =========================================
 // 1. BACKEND STATUS
-// -----------------------------------------
+// =========================================
+
 app.get("/api/status", (req, res) => {
     res.json({
         status: "Connected",
@@ -51,9 +51,10 @@ app.get("/api/status", (req, res) => {
     });
 });
 
-// -----------------------------------------
+// =========================================
 // 2. CLUB INFORMATION
-// -----------------------------------------
+// =========================================
+
 app.get("/api/club/info", async (req, res) => {
     try {
         const data = await proclubs.clubs.get({
@@ -62,8 +63,10 @@ app.get("/api/club/info", async (req, res) => {
         });
 
         res.json({ success: true, data });
+
     } catch (error) {
         console.error("Club info error:", error);
+
         res.status(500).json({
             success: false,
             error: error.message
@@ -71,9 +74,10 @@ app.get("/api/club/info", async (req, res) => {
     }
 });
 
-// -----------------------------------------
+// =========================================
 // 3. OVERALL CLUB STATISTICS
-// -----------------------------------------
+// =========================================
+
 app.get("/api/club/stats", async (req, res) => {
     try {
         const data = await proclubs.clubs.overallStats({
@@ -85,8 +89,10 @@ app.get("/api/club/stats", async (req, res) => {
             success: true,
             data
         });
+
     } catch (error) {
         console.error("Club stats error:", error);
+
         res.status(500).json({
             success: false,
             error: error.message
@@ -94,9 +100,10 @@ app.get("/api/club/stats", async (req, res) => {
     }
 });
 
-// -----------------------------------------
+// =========================================
 // 4. CLUB ROSTER / PLAYER STATISTICS
-// -----------------------------------------
+// =========================================
+
 app.get("/api/club/members", async (req, res) => {
     try {
         const data = await proclubs.members.stats({
@@ -110,8 +117,10 @@ app.get("/api/club/members", async (req, res) => {
             clubId: CLUB_ID,
             data
         });
+
     } catch (error) {
         console.error("Members error:", error);
+
         res.status(500).json({
             success: false,
             error: error.message
@@ -119,9 +128,10 @@ app.get("/api/club/members", async (req, res) => {
     }
 });
 
-// -----------------------------------------
+// =========================================
 // 5. PLAYER CAREER STATISTICS
-// -----------------------------------------
+// =========================================
+
 app.get("/api/club/career", async (req, res) => {
     try {
         const data = await proclubs.members.careerStats({
@@ -130,8 +140,10 @@ app.get("/api/club/career", async (req, res) => {
         });
 
         res.json({ success: true, data });
+
     } catch (error) {
         console.error("Career stats error:", error);
+
         res.status(500).json({
             success: false,
             error: error.message
@@ -139,9 +151,10 @@ app.get("/api/club/career", async (req, res) => {
     }
 });
 
-// -----------------------------------------
+// =========================================
 // 6. RECENT CLUB MATCHES
-// -----------------------------------------
+// =========================================
+
 app.get("/api/club/matches", async (req, res) => {
     try {
         const data = await proclubs.matches.list({
@@ -152,8 +165,10 @@ app.get("/api/club/matches", async (req, res) => {
         });
 
         res.json({ success: true, data });
+
     } catch (error) {
         console.error("Matches error:", error);
+
         res.status(500).json({
             success: false,
             error: error.message
@@ -161,10 +176,11 @@ app.get("/api/club/matches", async (req, res) => {
     }
 });
 
-// -----------------------------------------
+// =========================================
 // 7. WEEKLY PERFORMANCE STATISTICS
-// Uses latest 10 matches from match-data.json
-// -----------------------------------------
+// Uses match-data.json
+// =========================================
+
 app.get("/api/club/weekly-stats", (req, res) => {
     try {
         if (!fs.existsSync(MATCH_DATA_FILE)) {
@@ -185,7 +201,7 @@ app.get("/api/club/weekly-stats", (req, res) => {
             });
         }
 
-        // Keep only matches containing our club
+        // Extract matches for our club
         const clubMatches = matches
             .map(match => {
                 const club = match.clubs?.[String(CLUB_ID)];
@@ -196,7 +212,7 @@ app.get("/api/club/weekly-stats", (req, res) => {
 
                 const timestamp = Number(match.timestamp ?? club.date);
 
-                if (!timestamp || !Number.isFinite(timestamp)) {
+                if (!Number.isFinite(timestamp) || timestamp <= 0) {
                     return null;
                 }
 
@@ -210,13 +226,12 @@ app.get("/api/club/weekly-stats", (req, res) => {
             .filter(Boolean)
             .sort((a, b) => a.timestamp - b.timestamp);
 
-        // Group matches by calendar week (Monday-Sunday)
-        const weeklyData = {};
+        // Group by Monday-Sunday calendar week
+        const grouped = {};
 
         clubMatches.forEach(match => {
             const date = new Date(match.timestamp * 1000);
 
-            // Calculate Monday of this week in UTC
             const day = date.getUTCDay();
             const daysSinceMonday = (day + 6) % 7;
 
@@ -226,23 +241,26 @@ app.get("/api/club/weekly-stats", (req, res) => {
 
             const weekKey = monday.toISOString().slice(0, 10);
 
-            if (!weeklyData[weekKey]) {
-                weeklyData[weekKey] = {
+            if (!grouped[weekKey]) {
+                grouped[weekKey] = {
+                    gamesPlayed: 0,
                     goalsScored: 0,
                     goalsConceded: 0,
                     wins: 0
                 };
             }
 
-            weeklyData[weekKey].goalsScored += match.goalsScored;
-            weeklyData[weekKey].goalsConceded += match.goalsConceded;
-            weeklyData[weekKey].wins += match.wins;
+            grouped[weekKey].gamesPlayed += 1;
+            grouped[weekKey].goalsScored += match.goalsScored;
+            grouped[weekKey].goalsConceded += match.goalsConceded;
+            grouped[weekKey].wins += match.wins;
         });
 
-        const weeks = Object.keys(weeklyData).sort();
+        const weekKeys = Object.keys(grouped).sort();
 
-        const labels = weeks.map(weekKey => {
+        const weeks = weekKeys.map(weekKey => {
             const monday = new Date(`${weekKey}T00:00:00Z`);
+
             const sunday = new Date(monday);
             sunday.setUTCDate(monday.getUTCDate() + 6);
 
@@ -258,17 +276,29 @@ app.get("/api/club/weekly-stats", (req, res) => {
                 timeZone: "UTC"
             });
 
-            return `${startLabel} - ${endLabel}`;
+            return {
+                weekKey,
+                label: `${startLabel} - ${endLabel}`,
+                ...grouped[weekKey]
+            };
         });
 
         res.json({
             success: true,
             matchesIncluded: clubMatches.length,
+
             data: {
-                labels,
-                goalsScored: weeks.map(week => weeklyData[week].goalsScored),
-                goalsConceded: weeks.map(week => weeklyData[week].goalsConceded),
-                wins: weeks.map(week => weeklyData[week].wins)
+                weeks,
+
+                labels: weeks.map(week => week.label),
+
+                gamesPlayed: weeks.map(week => week.gamesPlayed),
+
+                goalsScored: weeks.map(week => week.goalsScored),
+
+                goalsConceded: weeks.map(week => week.goalsConceded),
+
+                wins: weeks.map(week => week.wins)
             }
         });
 
@@ -282,9 +312,10 @@ app.get("/api/club/weekly-stats", (req, res) => {
     }
 });
 
-// -----------------------------------------
+// =========================================
 // 8. CLUB NAME SEARCH
-// -----------------------------------------
+// =========================================
+
 app.get("/api/club/:name", async (req, res) => {
     try {
         const data = await proclubs.clubs.search({
@@ -296,8 +327,10 @@ app.get("/api/club/:name", async (req, res) => {
             success: true,
             results: data
         });
+
     } catch (error) {
         console.error("Club search error:", error);
+
         res.status(500).json({
             success: false,
             error: error.message
@@ -305,9 +338,10 @@ app.get("/api/club/:name", async (req, res) => {
     }
 });
 
-// -----------------------------------------
+// =========================================
 // START SERVER
-// -----------------------------------------
+// =========================================
+
 app.listen(PORT, () => {
     console.log("--------------------------------");
     console.log("PRO CLUBS BACKEND RUNNING");
