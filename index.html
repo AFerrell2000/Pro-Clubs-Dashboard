@@ -7,32 +7,43 @@
     <title>LowerTable Men FC</title>
 
     <link rel="stylesheet" href="style.css">
-
-    <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
 <body>
-
     <div class="dashboard">
 
-        <!-- Dashboard Header -->
         <header class="dashboard-header">
             <h1>LowerTable Men FC</h1>
         </header>
 
-        <!-- Navigation -->
         <nav class="dashboard-nav">
-            <button class="nav-button">Date Added</button>
+            <button class="nav-button" id="dateFilterButton">
+                Weekly Date Filter
+            </button>
+
             <button class="nav-button active">Club Overview</button>
             <button class="nav-button">Player Stats</button>
             <button class="nav-button">Match History</button>
         </nav>
 
-        <!-- Overview Dashboard -->
+        <!-- Weekly Date Filter -->
+        <section class="date-filter-panel" id="dateFilterPanel" hidden>
+            <div class="date-filter-content">
+                <label for="weekSelector">Select Week:</label>
+
+                <select id="weekSelector">
+                    <option value="all">All Weeks</option>
+                </select>
+
+                <button id="resetWeekFilter" class="filter-reset-button">
+                    Reset Filter
+                </button>
+            </div>
+        </section>
+
         <main class="overview-layout">
 
-            <!-- Left Statistics -->
             <section class="side-stats">
 
                 <div class="stat-card">
@@ -52,7 +63,6 @@
 
             </section>
 
-            <!-- Weekly Performance Chart -->
             <section class="chart-section">
 
                 <div class="chart-header">
@@ -68,7 +78,6 @@
 
         </main>
 
-        <!-- Bottom Statistics -->
         <section class="bottom-stats">
 
             <div class="stat-card">
@@ -88,7 +97,6 @@
 
         </section>
 
-        <!-- Footer -->
         <footer class="dashboard-footer">
             <p>LowerTable Men FC | Club Performance Dashboard</p>
         </footer>
@@ -96,6 +104,5 @@
     </div>
 
     <script src="app.js"></script>
-
 </body>
 </html>

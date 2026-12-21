@@ -1,10 +1,12 @@
 
 import express from "express";
 import path from "node:path";
+import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { ProClubsClient } from "proclubs-sdk";
 
 const app = express();
+
 // Allow frontend to communicate with backend
 app.use((req, res, next) => {
     res.header("Access-Control-Allow-Origin", "*");
@@ -17,6 +19,7 @@ app.use((req, res, next) => {
 
     next();
 });
+
 const PORT = process.env.PORT || 3000;
 
 // Resolve project directory
@@ -28,6 +31,9 @@ const projectRoot = path.resolve(__dirname, "..");
 const CLUB_ID = 1334391;
 const CLUB_NAME = "LowerTableMenFC";
 const PLATFORM = "common-gen5";
+
+// Match data file
+const MATCH_DATA_FILE = path.join(__dirname, "match-data.json");
 
 // Initialize SDK
 const proclubs = new ProClubsClient();
@@ -67,7 +73,6 @@ app.get("/api/club/info", async (req, res) => {
 
 // -----------------------------------------
 // 3. OVERALL CLUB STATISTICS
-// CONFIRMED: USES overallStats()
 // -----------------------------------------
 app.get("/api/club/stats", async (req, res) => {
     try {
@@ -157,7 +162,128 @@ app.get("/api/club/matches", async (req, res) => {
 });
 
 // -----------------------------------------
-// 7. CLUB NAME SEARCH
+// 7. WEEKLY PERFORMANCE STATISTICS
+// Uses latest 10 matches from match-data.json
+// -----------------------------------------
+app.get("/api/club/weekly-stats", (req, res) => {
+    try {
+        if (!fs.existsSync(MATCH_DATA_FILE)) {
+            return res.status(404).json({
+                success: false,
+                error: "match-data.json was not found in the backend folder."
+            });
+        }
+
+        const matches = JSON.parse(
+            fs.readFileSync(MATCH_DATA_FILE, "utf8")
+        );
+
+        if (!Array.isArray(matches)) {
+            return res.status(500).json({
+                success: false,
+                error: "Match data is not in the expected array format."
+            });
+        }
+
+        // Keep only matches containing our club
+        const clubMatches = matches
+            .map(match => {
+                const club = match.clubs?.[String(CLUB_ID)];
+
+                if (!club) {
+                    return null;
+                }
+
+                const timestamp = Number(match.timestamp ?? club.date);
+
+                if (!timestamp || !Number.isFinite(timestamp)) {
+                    return null;
+                }
+
+                return {
+                    timestamp,
+                    goalsScored: Number(club.goals) || 0,
+                    goalsConceded: Number(club.goalsAgainst) || 0,
+                    wins: Number(club.wins) || 0
+                };
+            })
+            .filter(Boolean)
+            .sort((a, b) => a.timestamp - b.timestamp);
+
+        // Group matches by calendar week (Monday-Sunday)
+        const weeklyData = {};
+
+        clubMatches.forEach(match => {
+            const date = new Date(match.timestamp * 1000);
+
+            // Calculate Monday of this week in UTC
+            const day = date.getUTCDay();
+            const daysSinceMonday = (day + 6) % 7;
+
+            const monday = new Date(date);
+            monday.setUTCDate(date.getUTCDate() - daysSinceMonday);
+            monday.setUTCHours(0, 0, 0, 0);
+
+            const weekKey = monday.toISOString().slice(0, 10);
+
+            if (!weeklyData[weekKey]) {
+                weeklyData[weekKey] = {
+                    goalsScored: 0,
+                    goalsConceded: 0,
+                    wins: 0
+                };
+            }
+
+            weeklyData[weekKey].goalsScored += match.goalsScored;
+            weeklyData[weekKey].goalsConceded += match.goalsConceded;
+            weeklyData[weekKey].wins += match.wins;
+        });
+
+        const weeks = Object.keys(weeklyData).sort();
+
+        const labels = weeks.map(weekKey => {
+            const monday = new Date(`${weekKey}T00:00:00Z`);
+            const sunday = new Date(monday);
+            sunday.setUTCDate(monday.getUTCDate() + 6);
+
+            const startLabel = monday.toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                timeZone: "UTC"
+            });
+
+            const endLabel = sunday.toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                timeZone: "UTC"
+            });
+
+            return `${startLabel} - ${endLabel}`;
+        });
+
+        res.json({
+            success: true,
+            matchesIncluded: clubMatches.length,
+            data: {
+                labels,
+                goalsScored: weeks.map(week => weeklyData[week].goalsScored),
+                goalsConceded: weeks.map(week => weeklyData[week].goalsConceded),
+                wins: weeks.map(week => weeklyData[week].wins)
+            }
+        });
+
+    } catch (error) {
+        console.error("Weekly stats error:", error);
+
+        res.status(500).json({
+            success: false,
+            error: error.message
+        });
+    }
+});
+
+// -----------------------------------------
+// 8. CLUB NAME SEARCH
 // -----------------------------------------
 app.get("/api/club/:name", async (req, res) => {
     try {
