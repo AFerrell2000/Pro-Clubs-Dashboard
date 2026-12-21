@@ -1,62 +1,16 @@
 
 const API_URL = "https://pro-clubs-dashboard.onrender.com";
-const DEFAULT_CLUB = "LowerTableMenFC";
 
-// Search button
-document.getElementById("searchButton").addEventListener("click", loadClub);
+// =========================================
+// LOAD CLUB OVERVIEW
+// =========================================
 
-// Allow Enter key to reload
-document.getElementById("clubName").addEventListener("keydown", (event) => {
-    if (event.key === "Enter") {
-        loadClub();
-    }
-});
-
-// Read a statistic safely from the API
-function readStat(data, ...keys) {
-    for (const key of keys) {
-        if (data[key] !== undefined && data[key] !== null && data[key] !== "") {
-            const value = Number(data[key]);
-
-            if (Number.isFinite(value)) {
-                return value;
-            }
-        }
-    }
-
-    return null;
-}
-
-// Display a statistic on the dashboard
-function displayStat(elementId, value, suffix = "") {
-    document.getElementById(elementId).textContent =
-        value === null ? "--" : `${value}${suffix}`;
-}
-
-// Load official club statistics
 async function loadClub() {
-    const clubName = document.getElementById("clubName").value.trim();
-    const message = document.getElementById("message");
-
-    if (!clubName) {
-        message.textContent = "Please enter a club name.";
-        return;
-    }
-
-    if (clubName.toLowerCase() !== DEFAULT_CLUB.toLowerCase()) {
-        message.textContent =
-            `This dashboard is currently configured for ${DEFAULT_CLUB}.`;
-        return;
-    }
-
-    message.textContent = "Loading official club statistics...";
-
     try {
-        // Get official club statistics
         const response = await fetch(`${API_URL}/api/club/stats`);
 
         if (!response.ok) {
-            throw new Error("Unable to retrieve club statistics.");
+            throw new Error("Could not load club statistics.");
         }
 
         const result = await response.json();
@@ -67,67 +21,194 @@ async function loadClub() {
 
         const club = result.data;
 
-        // Club header
-        document.getElementById("clubTitle").textContent = DEFAULT_CLUB;
-
-        document.getElementById("clubPlatform").textContent =
-            "Platform: Common Gen 5";
-
         // Official club statistics
-        const wins = readStat(club, "wins");
-        const losses = readStat(club, "losses");
-        const draws = readStat(club, "ties", "draws");
-        const games = readStat(club, "gamesPlayed");
-        const goals = readStat(club, "goals");
-        const goalsAgainst = readStat(club, "goalsAgainst", "goalsConceded");
-        const cleanSheets = readStat(club, "cleanSheets");
-        const promotions = readStat(club, "promotions");
-        const relegations = readStat(club, "relegations");
+        const games = Number(club.gamesPlayed) || 0;
+        const wins = Number(club.wins) || 0;
+        const goals = Number(club.goals) || 0;
+        const goalsAgainst = Number(club.goalsAgainst ?? club.goalsConceded) || 0;
+        const promotions = Number(club.promotions) || 0;
+        const relegations = Number(club.relegations) || 0;
 
         // Calculated statistics
-        const winPercentage =
-            games !== null && games > 0 && wins !== null
-                ? Number(((wins / games) * 100).toFixed(1))
-                : null;
+        const winRate = games > 0
+            ? ((wins / games) * 100).toFixed(1)
+            : "0.0";
 
-        const goalDifference =
-            goals !== null && goalsAgainst !== null
-                ? goals - goalsAgainst
-                : null;
+        const goalsPerGame = games > 0
+            ? (goals / games).toFixed(2)
+            : "0.00";
 
-        const goalsPerGame =
-            games !== null && games > 0 && goals !== null
-                ? Number((goals / games).toFixed(2))
-                : null;
+        const goalDifference = goals - goalsAgainst;
 
-        // Update dashboard cards
-        displayStat("gamesPlayed", games);
-        displayStat("winPercentage", winPercentage, "%");
+        // Left-side cards
+        document.getElementById("gamesPlayed").textContent = games;
+        document.getElementById("winPercentage").textContent = `${winRate}%`;
+        document.getElementById("goalsPerGame").textContent = goalsPerGame;
 
-        displayStat("wins", wins);
-        displayStat("losses", losses);
-        displayStat("draws", draws);
+        // Bottom cards
+        document.getElementById("bottomGamesPlayed").textContent = games;
+        document.getElementById("goalDifference").textContent =
+            goalDifference > 0 ? `+${goalDifference}` : goalDifference;
 
-        displayStat("goals", goals);
-        displayStat("goalsAgainst", goalsAgainst);
-        displayStat("goalDifference", goalDifference);
+        document.getElementById("promotionRelegation").textContent =
+            `${promotions} / ${relegations}`;
 
-        displayStat("goalsPerGame", goalsPerGame);
-        displayStat("cleanSheets", cleanSheets);
-
-        displayStat("promotions", promotions);
-        displayStat("relegations", relegations);
-
-        // Success message
-        message.textContent =
-            `Successfully loaded official statistics for ${DEFAULT_CLUB}.`;
+        // Load weekly chart data
+        await loadWeeklyChart();
 
     } catch (error) {
-        console.error("Club loading error:", error);
-
-        message.textContent = `Error: ${error.message}`;
+        console.error("Dashboard error:", error);
     }
 }
 
-// Automatically load club when website opens
+// =========================================
+// WEEKLY PERFORMANCE CHART
+// =========================================
+
+let weeklyChart = null;
+
+async function loadWeeklyChart() {
+    const chartCanvas = document.getElementById("weeklyPerformanceChart");
+
+    if (!chartCanvas) {
+        return;
+    }
+
+    let labels = [];
+    let goalsScored = [];
+    let goalsConceded = [];
+    let wins = [];
+
+    try {
+        // Expected weekly data from backend
+        const response = await fetch(`${API_URL}/api/club/weekly-stats`);
+
+        if (response.ok) {
+            const result = await response.json();
+
+            if (result.success && result.data) {
+                labels = result.data.labels || [];
+                goalsScored = result.data.goalsScored || [];
+                goalsConceded = result.data.goalsConceded || [];
+                wins = result.data.wins || [];
+            }
+        }
+    } catch (error) {
+        console.warn("Weekly chart data is not available yet.", error);
+    }
+
+    // Remove previous chart before creating a new one
+    if (weeklyChart) {
+        weeklyChart.destroy();
+    }
+
+    weeklyChart = new Chart(chartCanvas, {
+        type: "line",
+
+        data: {
+            labels: labels,
+
+            datasets: [
+                {
+                    label: "Goals Scored",
+                    data: goalsScored,
+                    borderColor: "#ff3038",
+                    backgroundColor: "rgba(255, 48, 56, 0.15)",
+                    borderWidth: 3,
+                    tension: 0.3,
+                    pointRadius: 4,
+                    pointBackgroundColor: "#ff3038"
+                },
+
+                {
+                    label: "Goals Conceded",
+                    data: goalsConceded,
+                    borderColor: "#aaaaaa",
+                    backgroundColor: "rgba(170, 170, 170, 0.1)",
+                    borderWidth: 3,
+                    tension: 0.3,
+                    pointRadius: 4,
+                    pointBackgroundColor: "#aaaaaa"
+                },
+
+                {
+                    label: "Wins",
+                    data: wins,
+                    borderColor: "#ffffff",
+                    backgroundColor: "rgba(255, 255, 255, 0.1)",
+                    borderWidth: 3,
+                    tension: 0.3,
+                    pointRadius: 4,
+                    pointBackgroundColor: "#ffffff"
+                }
+            ]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    display: true,
+                    labels: {
+                        color: "#f5f5f5",
+                        padding: 20,
+                        usePointStyle: true
+                    }
+                },
+
+                tooltip: {
+                    backgroundColor: "#141414",
+                    titleColor: "#ff3038",
+                    bodyColor: "#ffffff",
+                    borderColor: "#303030",
+                    borderWidth: 1
+                }
+            },
+
+            scales: {
+                x: {
+                    title: {
+                        display: true,
+                        text: "Date / Week",
+                        color: "#aaaaaa"
+                    },
+
+                    ticks: {
+                        color: "#aaaaaa"
+                    },
+
+                    grid: {
+                        color: "rgba(255,255,255,0.05)"
+                    }
+                },
+
+                y: {
+                    beginAtZero: true,
+
+                    title: {
+                        display: true,
+                        text: "Number",
+                        color: "#aaaaaa"
+                    },
+
+                    ticks: {
+                        color: "#aaaaaa",
+                        precision: 0
+                    },
+
+                    grid: {
+                        color: "rgba(255,255,255,0.08)"
+                    }
+                }
+            }
+        }
+    });
+}
+
+// =========================================
+// START DASHBOARD
+// =========================================
+
 loadClub();
