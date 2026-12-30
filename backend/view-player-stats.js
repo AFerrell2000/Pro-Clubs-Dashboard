@@ -1,7 +1,7 @@
 
 import { writeFile } from "node:fs/promises";
 
-const API_URL = "http://localhost:3000";
+const API_URL = "https://pro-clubs-dashboard.onrender.com";
 
 async function exportPlayerStats() {
     try {
@@ -91,10 +91,10 @@ async function exportPlayerStats() {
         ].join("\n");
 
         // Save CSV file in backend folder
-        await writeFile("player-stats.csv", csv, "utf8");
+        await writeFile("overall-player-stats.csv", csv, "utf8");
 
         console.log("\nPlayer database exported successfully!");
-        console.log("File: backend/player-stats.csv");
+        console.log("File: backend/overall-player-stats.csv");
         console.log(`Players exported: ${playerDatabase.length}`);
 
     } catch (error) {
