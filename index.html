@@ -51,9 +51,10 @@
 
         </div>
 
-        <!-- OVERVIEW -->
+        <!-- MAIN OVERVIEW -->
         <main class="overview-layout">
 
+            <!-- FILTERED WEEKLY STATISTICS -->
             <section class="side-stats">
 
                 <div class="stat-card">
@@ -73,18 +74,46 @@
 
             </section>
 
-            <section class="chart-section">
+            <!-- CHART AND ALL-TIME STATISTICS -->
+            <div class="chart-and-alltime">
 
-                <div class="chart-header">
-                    <h2>Weekly Club Performance</h2>
-                    <p>Goals Scored, Goals Conceded &amp; Wins</p>
-                </div>
+                <section class="chart-section">
 
-                <div class="chart-container">
-                    <canvas id="weeklyPerformanceChart"></canvas>
-                </div>
+                    <div class="chart-header">
+                        <h2>Weekly Club Performance</h2>
+                        <p>Goals Scored, Goals Conceded &amp; Wins</p>
+                    </div>
 
-            </section>
+                    <div class="chart-container">
+                        <canvas id="weeklyPerformanceChart"></canvas>
+                    </div>
+
+                </section>
+
+                <!-- OFFICIAL ALL-TIME STATISTICS -->
+                <section class="alltime-stats">
+
+                    <div class="stat-card">
+                        <h3>Total Games Played</h3>
+                        <p id="allTimeGamesPlayed">--</p>
+                        <small>All-time club total</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Goals Scored / Conceded</h3>
+                        <p id="allTimeGoals">-- / --</p>
+                        <small>All-time club totals</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <h3>Wins / Losses</h3>
+                        <p id="allTimeRecord">-- / --</p>
+                        <small>All-time club totals</small>
+                    </div>
+
+                </section>
+
+            </div>
 
         </main>
 
@@ -92,8 +121,9 @@
         <section class="bottom-stats">
 
             <div class="stat-card">
-                <h3>Games Played</h3>
-                <p id="bottomGamesPlayed">--</p>
+                <h3>Current Division</h3>
+                <p id="currentDivision">--</p>
+                <small>Current season</small>
             </div>
 
             <div class="stat-card">

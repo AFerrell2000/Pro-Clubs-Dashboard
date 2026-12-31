@@ -82,16 +82,48 @@ app.get("/api/club/info", async (req, res) => {
 // 3. OVERALL CLUB STATISTICS
 // =========================================
 
+
 app.get("/api/club/stats", async (req, res) => {
     try {
+        // Get official all-time club statistics
         const data = await proclubs.clubs.overallStats({
             clubId: CLUB_ID,
             platform: PLATFORM
         });
 
+        // Get current-season leaderboard information
+        const currentSeasonData = await proclubs.rankings.searchCurrentSeason(
+            {
+                name: CLUB_NAME,
+                platform: PLATFORM
+            },
+            { cache: "bypass" }
+        );
+
+        // Find our exact club record
+        const currentSeasonClub = currentSeasonData.find(
+            club => String(club.clubId) === String(CLUB_ID)
+        );
+
+        // Translate EA's division ID into its actual division name
+        const divisionLabels = {
+            "2": "Division 1",
+            "3": "Division 2",
+            "4": "Division 3",
+            "5": "Division 4",
+            "6": "Division 5",
+            "7": "Division 6"
+        };
+
+        const divisionId = currentSeasonClub?.currentDivision ?? null;
+
         res.json({
             success: true,
-            data
+            data: {
+                ...data,
+                currentDivisionId: divisionId,
+                currentDivision: divisionLabels[String(divisionId)] ?? "Unknown"
+            }
         });
 
     } catch (error) {
@@ -103,6 +135,7 @@ app.get("/api/club/stats", async (req, res) => {
         });
     }
 });
+
 
 // =========================================
 // 4. CLUB ROSTER / PLAYER STATISTICS

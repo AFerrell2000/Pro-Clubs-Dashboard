@@ -3,9 +3,16 @@ const API_URL = "https://pro-clubs-dashboard.onrender.com";
 
 let weeklyChart = null;
 let weeklyData = [];
+
 let officialClubStats = {
     promotions: 0,
-    relegations: 0
+    relegations: 0,
+    currentDivision: "Unknown",
+    gamesPlayed: 0,
+    goals: 0,
+    goalsAgainst: 0,
+    wins: 0,
+    losses: 0
 };
 
 // =========================================
@@ -25,12 +32,40 @@ async function loadOfficialClubStats() {
         throw new Error("Invalid club statistics response.");
     }
 
-    officialClubStats.promotions = Number(result.data.promotions) || 0;
-    officialClubStats.relegations = Number(result.data.relegations) || 0;
+    const data = result.data;
 
+    // Store official all-time statistics
+    officialClubStats.promotions = Number(data.promotions) || 0;
+    officialClubStats.relegations = Number(data.relegations) || 0;
+    officialClubStats.currentDivision = data.currentDivision || "Unknown";
+
+    officialClubStats.gamesPlayed = Number(data.gamesPlayed) || 0;
+    officialClubStats.goals = Number(data.goals) || 0;
+    officialClubStats.goalsAgainst = Number(data.goalsAgainst) || 0;
+    officialClubStats.wins = Number(data.wins) || 0;
+    officialClubStats.losses = Number(data.losses) || 0;
+
+    // Display all-time games played
+    document.getElementById("allTimeGamesPlayed").textContent =
+        officialClubStats.gamesPlayed;
+
+    // Display all-time goals scored / conceded
+    document.getElementById("allTimeGoals").textContent =
+        `${officialClubStats.goals} / ${officialClubStats.goalsAgainst}`;
+
+    // Display all-time wins / losses
+    document.getElementById("allTimeRecord").textContent =
+        `${officialClubStats.wins} / ${officialClubStats.losses}`;
+
+    // Display current division
+    document.getElementById("currentDivision").textContent =
+        officialClubStats.currentDivision;
+
+    // Display all-time promotions / relegations
     document.getElementById("promotionRelegation").textContent =
         `${officialClubStats.promotions} / ${officialClubStats.relegations}`;
 }
+
 
 // =========================================
 // LOAD WEEKLY MATCH DATA
@@ -54,6 +89,7 @@ async function loadWeeklyData() {
     populateDateSelectors();
     updateDashboard();
 }
+
 
 // =========================================
 // POPULATE START AND END DROPDOWNS
@@ -86,6 +122,7 @@ function populateDateSelectors() {
     endSelect.value = "all";
 }
 
+
 // =========================================
 // GET WEEKS WITHIN FILTER RANGE
 // =========================================
@@ -113,7 +150,7 @@ function getSelectedWeeks() {
         ? weeklyData.length - 1
         : Number(endValue);
 
-    // Swap the boundaries if the user selects them backwards
+    // Swap boundaries if selected backwards
     if (startIndex > endIndex) {
         [startIndex, endIndex] = [endIndex, startIndex];
     }
@@ -123,51 +160,70 @@ function getSelectedWeeks() {
     });
 }
 
+
 // =========================================
-// UPDATE ALL DASHBOARD STATS
+// UPDATE DASHBOARD WEEKLY STATISTICS
 // =========================================
 
 function updateDashboard() {
     const selectedWeeks = getSelectedWeeks();
 
+    // Filtered games played
     const games = selectedWeeks.reduce(
         (sum, week) => sum + (Number(week.gamesPlayed) || 0),
         0
     );
 
+    // Filtered wins
     const wins = selectedWeeks.reduce(
         (sum, week) => sum + (Number(week.wins) || 0),
         0
     );
 
+    // Filtered goals scored
     const goalsScored = selectedWeeks.reduce(
         (sum, week) => sum + (Number(week.goalsScored) || 0),
         0
     );
 
+    // Filtered goals conceded
     const goalsConceded = selectedWeeks.reduce(
         (sum, week) => sum + (Number(week.goalsConceded) || 0),
         0
     );
 
+    // Calculate filtered win rate
     const winRate = games > 0
         ? ((wins / games) * 100).toFixed(1)
         : "0.0";
 
+    // Calculate filtered goals per game
     const goalsPerGame = games > 0
         ? (goalsScored / games).toFixed(2)
         : "0.00";
 
+    // Calculate filtered goal difference
     const goalDifference = goalsScored - goalsConceded;
 
-    // Left-side cards
+
+    // =====================================
+    // LEFT-SIDE FILTERED STATISTICS
+    // =====================================
+
     document.getElementById("gamesPlayed").textContent = games;
-    document.getElementById("winPercentage").textContent = `${winRate}%`;
-    document.getElementById("goalsPerGame").textContent = goalsPerGame;
 
-    // Bottom cards
-    document.getElementById("bottomGamesPlayed").textContent = games;
+    document.getElementById("winPercentage").textContent =
+        `${winRate}%`;
 
+    document.getElementById("goalsPerGame").textContent =
+        goalsPerGame;
+
+
+    // =====================================
+    // BOTTOM STATISTICS
+    // =====================================
+
+    // Goal difference remains affected by date filter
     document.getElementById("goalDifference").textContent =
         goalDifference > 0
             ? `+${goalDifference}`
@@ -177,26 +233,36 @@ function updateDashboard() {
     document.getElementById("promotionRelegation").textContent =
         `${officialClubStats.promotions} / ${officialClubStats.relegations}`;
 
-    // Filter status text
+
+    // =====================================
+    // FILTER STATUS TEXT
+    // =====================================
+
     const startValue = document.getElementById("startWeek").value;
     const endValue = document.getElementById("endWeek").value;
+
     const status = document.getElementById("filterStatus");
 
     if (startValue === "all" && endValue === "all") {
         status.textContent =
             `Showing all available weeks (${games} matches in loaded match data)`;
+
     } else if (selectedWeeks.length > 0) {
         status.textContent =
             `Showing ${selectedWeeks[0].label} through ${selectedWeeks[selectedWeeks.length - 1].label} (${games} matches)`;
+
     } else {
         status.textContent = "No weeks selected";
     }
 
+
+    // Update weekly chart
     createChart(selectedWeeks);
 }
 
+
 // =========================================
-// CREATE CHART
+// CREATE WEEKLY PERFORMANCE CHART
 // =========================================
 
 function createChart(selectedWeeks) {
@@ -311,12 +377,15 @@ function createChart(selectedWeeks) {
     });
 }
 
+
 // =========================================
 // FILTER EVENTS
 // =========================================
 
 document.getElementById("startWeek").addEventListener("change", updateDashboard);
+
 document.getElementById("endWeek").addEventListener("change", updateDashboard);
+
 
 // Reset to all available weeks
 document.getElementById("resetDateFilter").addEventListener("click", () => {
@@ -326,6 +395,7 @@ document.getElementById("resetDateFilter").addEventListener("click", () => {
     updateDashboard();
 });
 
+
 // =========================================
 // START DASHBOARD
 // =========================================
@@ -334,6 +404,7 @@ async function startDashboard() {
     try {
         await loadOfficialClubStats();
         await loadWeeklyData();
+
     } catch (error) {
         console.error("Dashboard loading error:", error);
 

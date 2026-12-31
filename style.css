@@ -54,13 +54,15 @@ body {
 
 .top-controls {
     display: grid;
-    grid-template-columns: minmax(300px, 1fr) auto;
+    grid-template-columns: 500px 1fr;
     align-items: start;
     gap: 28px;
     padding: 25px 0 35px;
 }
 
 .date-filter {
+    width: 500px;
+    max-width: 100%;
     background: var(--panel);
     border: 1px solid var(--border);
     border-top: 4px solid var(--red);
@@ -146,12 +148,12 @@ body {
 
 .overview-layout {
     display: grid;
-    grid-template-columns: 260px 1fr;
+    grid-template-columns: 260px minmax(0, 1fr);
     gap: 25px;
     align-items: stretch;
 }
 
-/* LEFT STAT CARDS */
+/* LEFT WEEKLY STAT CARDS */
 
 .side-stats {
     display: flex;
@@ -196,6 +198,15 @@ body {
     font-size: 11px;
 }
 
+/* CHART AND ALL-TIME STATISTICS */
+
+.chart-and-alltime {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 245px;
+    gap: 20px;
+    align-items: stretch;
+}
+
 /* WEEKLY CHART */
 
 .chart-section {
@@ -205,6 +216,7 @@ body {
     border-radius: 8px;
     padding: 30px;
     min-height: 450px;
+    min-width: 0;
 }
 
 .chart-header {
@@ -228,7 +240,32 @@ body {
     height: 350px;
 }
 
-/* BOTTOM CARDS */
+/* RIGHT-SIDE ALL-TIME STATISTICS */
+
+.alltime-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.alltime-stats .stat-card {
+    flex: 1;
+    min-height: 0;
+    padding: 18px;
+    border-left: 5px solid var(--red);
+}
+
+.alltime-stats .stat-card h3 {
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.alltime-stats .stat-card p {
+    font-size: 29px;
+    white-space: nowrap;
+}
+
+/* BOTTOM STATISTICS */
 
 .bottom-stats {
     display: grid;
@@ -266,8 +303,13 @@ body {
 /* TABLET */
 
 @media (max-width: 1100px) {
+
     .top-controls {
         grid-template-columns: 1fr;
+    }
+
+    .date-filter {
+        width: 500px;
     }
 
     .dashboard-nav {
@@ -283,6 +325,10 @@ body {
         grid-template-columns: repeat(3, 1fr);
     }
 
+    .chart-and-alltime {
+        grid-template-columns: minmax(0, 1fr) 245px;
+    }
+
     .chart-section {
         min-height: 400px;
     }
@@ -291,6 +337,7 @@ body {
 /* MOBILE */
 
 @media (max-width: 650px) {
+
     .dashboard {
         padding: 15px;
     }
@@ -300,8 +347,13 @@ body {
     }
 
     .top-controls {
+        grid-template-columns: 1fr;
         gap: 15px;
         padding: 18px 0 25px;
+    }
+
+    .date-filter {
+        width: 100%;
     }
 
     .date-filter-fields {
@@ -334,6 +386,10 @@ body {
         min-height: 110px;
     }
 
+    .chart-and-alltime {
+        grid-template-columns: 1fr;
+    }
+
     .chart-section {
         padding: 20px;
         min-height: 350px;
@@ -345,6 +401,15 @@ body {
 
     .chart-container {
         height: 280px;
+    }
+
+    .alltime-stats {
+        display: grid;
+        grid-template-columns: 1fr;
+    }
+
+    .alltime-stats .stat-card {
+        min-height: 110px;
     }
 
     .bottom-stats {
