@@ -31,12 +31,11 @@ const CLUB_ID = 1334391;
 const CLUB_NAME = "LowerTableMenFC";
 const PLATFORM = "common-gen5";
 
-// Match data file
+// Historical match archive
 const MATCH_DATA_FILE = path.resolve(
     __dirname,
-    "..",
-    "historical-database",
-    "match-data.json"
+    "match-archive",
+    "match-archive.json"
 );
 
 // Initialize SDK
@@ -181,17 +180,18 @@ app.get("/api/club/matches", async (req, res) => {
     }
 });
 
-// =========================================
-// 7. WEEKLY PERFORMANCE STATISTICS
-// Uses match-data.json
-// =========================================
+
+ // =========================================
+ // 7. WEEKLY PERFORMANCE STATISTICS
+ // Uses the full historical match archive
+ // =========================================
 
 app.get("/api/club/weekly-stats", (req, res) => {
     try {
         if (!fs.existsSync(MATCH_DATA_FILE)) {
             return res.status(404).json({
                 success: false,
-                error: "match-data.json was not found in the backend folder."
+                error: "Historical match archive was not found."
             });
         }
 
@@ -202,36 +202,46 @@ app.get("/api/club/weekly-stats", (req, res) => {
         if (!Array.isArray(matches)) {
             return res.status(500).json({
                 success: false,
-                error: "Match data is not in the expected array format."
+                error: "Historical match data is not an array."
             });
         }
 
-        // Extract matches for our club
-        const clubMatches = matches
+        // Remove duplicate matches
+        const uniqueMatches = [
+            ...new Map(
+                matches.map(match => [match.matchId, match])
+            ).values()
+        ];
+
+        // Extract LowerTableMenFC match statistics
+        const clubMatches = uniqueMatches
             .map(match => {
                 const club = match.clubs?.[String(CLUB_ID)];
 
-                if (!club) {
-                    return null;
-                }
+                if (!club) return null;
 
-                const timestamp = Number(match.timestamp ?? club.date);
+                const timestamp = Number(
+                    match.timestamp ?? club.date
+                );
 
                 if (!Number.isFinite(timestamp) || timestamp <= 0) {
                     return null;
                 }
 
                 return {
+                    matchId: match.matchId,
                     timestamp,
                     goalsScored: Number(club.goals) || 0,
                     goalsConceded: Number(club.goalsAgainst) || 0,
-                    wins: Number(club.wins) || 0
+                    wins: Number(club.wins) || 0,
+                    losses: Number(club.losses) || 0,
+                    ties: Number(club.ties) || 0
                 };
             })
             .filter(Boolean)
             .sort((a, b) => a.timestamp - b.timestamp);
 
-        // Group by Monday-Sunday calendar week
+        // Group matches by Monday-Sunday calendar week
         const grouped = {};
 
         clubMatches.forEach(match => {
@@ -241,7 +251,9 @@ app.get("/api/club/weekly-stats", (req, res) => {
             const daysSinceMonday = (day + 6) % 7;
 
             const monday = new Date(date);
-            monday.setUTCDate(date.getUTCDate() - daysSinceMonday);
+            monday.setUTCDate(
+                date.getUTCDate() - daysSinceMonday
+            );
             monday.setUTCHours(0, 0, 0, 0);
 
             const weekKey = monday.toISOString().slice(0, 10);
@@ -251,16 +263,21 @@ app.get("/api/club/weekly-stats", (req, res) => {
                     gamesPlayed: 0,
                     goalsScored: 0,
                     goalsConceded: 0,
-                    wins: 0
+                    wins: 0,
+                    losses: 0,
+                    ties: 0
                 };
             }
 
-            grouped[weekKey].gamesPlayed += 1;
+            grouped[weekKey].gamesPlayed++;
             grouped[weekKey].goalsScored += match.goalsScored;
             grouped[weekKey].goalsConceded += match.goalsConceded;
             grouped[weekKey].wins += match.wins;
+            grouped[weekKey].losses += match.losses;
+            grouped[weekKey].ties += match.ties;
         });
 
+        // Generate weekly date labels
         const weekKeys = Object.keys(grouped).sort();
 
         const weeks = weekKeys.map(weekKey => {
@@ -269,17 +286,23 @@ app.get("/api/club/weekly-stats", (req, res) => {
             const sunday = new Date(monday);
             sunday.setUTCDate(monday.getUTCDate() + 6);
 
-            const startLabel = monday.toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric",
-                timeZone: "UTC"
-            });
+            const startLabel = monday.toLocaleDateString(
+                "en-US",
+                {
+                    month: "short",
+                    day: "numeric",
+                    timeZone: "UTC"
+                }
+            );
 
-            const endLabel = sunday.toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric",
-                timeZone: "UTC"
-            });
+            const endLabel = sunday.toLocaleDateString(
+                "en-US",
+                {
+                    month: "short",
+                    day: "numeric",
+                    timeZone: "UTC"
+                }
+            );
 
             return {
                 weekKey,
@@ -288,22 +311,40 @@ app.get("/api/club/weekly-stats", (req, res) => {
             };
         });
 
+        // Calculate all-time statistics from archive
+        const totals = clubMatches.reduce((acc, match) => {
+            acc.gamesPlayed++;
+            acc.goalsScored += match.goalsScored;
+            acc.goalsConceded += match.goalsConceded;
+            acc.wins += match.wins;
+            acc.losses += match.losses;
+            acc.ties += match.ties;
+
+            return acc;
+        }, {
+            gamesPlayed: 0,
+            goalsScored: 0,
+            goalsConceded: 0,
+            wins: 0,
+            losses: 0,
+            ties: 0
+        });
+
         res.json({
             success: true,
             matchesIncluded: clubMatches.length,
 
+            totals,
+
             data: {
                 weeks,
-
                 labels: weeks.map(week => week.label),
-
                 gamesPlayed: weeks.map(week => week.gamesPlayed),
-
                 goalsScored: weeks.map(week => week.goalsScored),
-
                 goalsConceded: weeks.map(week => week.goalsConceded),
-
-                wins: weeks.map(week => week.wins)
+                wins: weeks.map(week => week.wins),
+                losses: weeks.map(week => week.losses),
+                ties: weeks.map(week => week.ties)
             }
         });
 
