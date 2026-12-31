@@ -34,6 +34,7 @@ const PLATFORM = "common-gen5";
 // Historical match archive
 const MATCH_DATA_FILE = path.resolve(
     __dirname,
+    "..",
     "match-archive",
     "match-archive.json"
 );
