@@ -61,7 +61,7 @@ header h1 {
 
 .date-filter {
     width: 650px;
-    height: 100px;
+    height: 115px;
     min-height: 0;
     background: var(--panel);
     border: 1px solid var(--border);
