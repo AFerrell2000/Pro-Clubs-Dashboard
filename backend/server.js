@@ -24,7 +24,7 @@ const PORT = process.env.PORT || 3000;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const projectRoot = path.resolve(__dirname, "../..");
+const projectRoot = path.resolve(__dirname, "..");
 
 // Club information
 const CLUB_ID = 1334391;
@@ -34,7 +34,6 @@ const PLATFORM = "common-gen5";
 // Historical match archive
 const MATCH_DATA_FILE = path.resolve(
     __dirname,
-    "..",
     "match-archive",
     "match-archive.json"
 );
