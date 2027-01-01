@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LowerTable Men FC | Player Statistics</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div class="dashboard">
+
+    <header>
+        <h1>LOWERTABLE MEN FC</h1>
+    </header>
+
+    <div class="top-controls">
+        <div class="page-heading">
+            <h2>PLAYER STATISTICS</h2>
+            <p>Club leaderboard and individual player performance</p>
+        </div>
+
+        <nav>
+            <a href="index.html">Club Overview</a>
+            <a href="player-stats.html" class="active">Player Stats</a>
+            <a href="match-history.html">Match History</a>
+        </nav>
+    </div>
+
+    <main id="playerDashboard">
+
+        <!-- PAGE NAVIGATION -->
+        <div class="player-page-tabs">
+            <button id="leaderboardTab" class="active"
+                onclick="showPlayerView('leaderboard')">
+                PLAYER LEADERBOARD
+            </button>
+
+            <button id="individualTab"
+                onclick="showPlayerView('individual')">
+                INDIVIDUAL PLAYER STATS
+            </button>
+        </div>
+
+        <!-- PLAYER LEADERBOARD: DEFAULT VIEW -->
+        <section id="leaderboardView">
+
+            <div class="player-section-heading">
+                <h2>PLAYER LEADERBOARD</h2>
+                <p>Overall club player statistics</p>
+            </div>
+
+            <div class="player-table-section">
+                <div class="player-table-heading">
+                    <input
+                        type="text"
+                        id="playerSearch"
+                        placeholder="Search players..."
+                    >
+                </div>
+
+                <div class="table-wrapper">
+                    <table id="playerTable">
+                        <thead>
+                            <tr>
+                                <th>PLAYER</th>
+                                <th>POSITION</th>
+                                <th>APPS</th>
+                                <th>MOTM</th>
+                                <th>GOALS</th>
+                                <th>ASSISTS</th>
+                                <th>OVERALL</th>
+                                <th>AVG MATCH RATING</th>
+                                <th>PASSES</th>
+                                <th>PASS ACCURACY</th>
+                                <th>TACKLES</th>
+                                <th>TACKLE ACCURACY</th>
+                                <th>SHOT ACCURACY</th>
+                                <th>RED CARDS</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="playerTableBody">
+                            <tr>
+                                <td colspan="10">
+                                    Loading player statistics...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- INDIVIDUAL PLAYER VIEW -->
+        <section id="individualView" style="display: none;">
+
+            <div class="player-section-heading">
+                <h2>INDIVIDUAL PLAYER STATS</h2>
+                <p>Select a player to view their performance statistics</p>
+            </div>
+
+            <div class="individual-player-layout">
+
+                <aside class="player-selector-panel">
+                    <h3>SELECT PLAYER</h3>
+
+                    <select id="playerSelect">
+                        <option value="">Select a player...</option>
+                    </select>
+                </aside>
+
+                <div id="individualPlayerContent">
+                    <div class="player-placeholder">
+                        <h3>SELECT A PLAYER</h3>
+                        <p>Choose a player from the dropdown to view their statistics.</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>LOWERTABLE MEN FC | PLAYER STATISTICS</p>
+    </footer>
+
+</div>
+
+<script src="player-stats.js"></script>
+
+</body>
+</html>
